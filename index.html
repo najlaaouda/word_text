@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إدارة كلمات الموقع</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon"><i class="fas fa-language"></i></div>
+        <span class="logo-text">مدير النصوص</span>
+      </div>
+      <button class="sidebar-close" id="sidebarClose" aria-label="إغلاق القائمة">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active">
+        <i class="fas fa-table-cells-large"></i>
+        <span>جميع النصوص</span>
+      </a>
+      <a href="#" class="nav-item">
+        <i class="fas fa-pen-to-square"></i>
+        <span>النصوص المعدّلة</span>
+      </a>
+      <a href="#" class="nav-item">
+        <i class="fas fa-clock-rotate-left"></i>
+        <span>آخر التعديلات</span>
+      </a>
+      <a href="#" class="nav-item">
+        <i class="fas fa-file-export"></i>
+        <span>تصدير / استيراد</span>
+      </a>
+      <a href="#" class="nav-item">
+        <i class="fas fa-gear"></i>
+        <span>الإعدادات</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="sidebar-lang">
+        <i class="fas fa-globe"></i>
+        <select id="sidebarLang" aria-label="اختيار اللغة">
+          <option value="ar" selected>العربية</option>
+          <option value="en">English</option>
+          <option value="fr">Français</option>
+        </select>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Overlay for mobile sidebar -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="top-bar-right">
+        <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div class="page-title-area">
+          <h1 class="page-title">إدارة كلمات الموقع</h1>
+          <p class="page-subtitle">قم بتعديل جميع النصوص الثابتة في موقعك بسهولة</p>
+        </div>
+      </div>
+      <div class="top-bar-left">
+        <div class="stats-pills">
+          <span class="pill pill-total" id="statTotal">
+            <i class="fas fa-file-lines"></i>
+            <span>الإجمالي: <strong id="countTotal">0</strong></span>
+          </span>
+          <span class="pill pill-modified" id="statModified">
+            <i class="fas fa-pen"></i>
+            <span>معدّل: <strong id="countModified">0</strong></span>
+          </span>
+          <span class="pill pill-default" id="statDefault">
+            <i class="fas fa-check-circle"></i>
+            <span>أصلي: <strong id="countDefault">0</strong></span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Filters Bar -->
+    <section class="filters-bar">
+      <div class="search-container">
+        <i class="fas fa-search search-icon"></i>
+        <input
+          type="text"
+          id="globalSearch"
+          class="search-input"
+          placeholder="ابحث عن أي نص، مفتاح، أو صفحة..."
+          autocomplete="off"
+        >
+        <div class="search-suggestions" id="searchSuggestions"></div>
+        <button class="search-clear hidden" id="searchClear" aria-label="مسح البحث">
+          <i class="fas fa-times-circle"></i>
+        </button>
+      </div>
+      <div class="filter-chips">
+        <div class="filter-group">
+          <label class="filter-label">الصفحة:</label>
+          <select id="filterPage" class="filter-select">
+            <option value="">جميع الصفحات</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">القسم:</label>
+          <select id="filterSection" class="filter-select">
+            <option value="">جميع الأقسام</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">الحالة:</label>
+          <select id="filterStatus" class="filter-select">
+            <option value="">الكل</option>
+            <option value="modified">معدّل</option>
+            <option value="default">أصلي</option>
+          </select>
+        </div>
+        <button class="btn btn-outline btn-sm" id="clearFilters">
+          <i class="fas fa-filter-circle-xmark"></i>
+          <span>مسح الفلاتر</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Bulk Actions Bar -->
+    <section class="bulk-bar hidden" id="bulkBar">
+      <div class="bulk-info">
+        <span class="bulk-count">تم تحديد <strong id="bulkCount">0</strong> نص</span>
+      </div>
+      <div class="bulk-actions">
+        <button class="btn btn-warning btn-sm" id="bulkRestore">
+          <i class="fas fa-rotate-left"></i>
+          <span>استرجاع الأصلي</span>
+        </button>
+        <button class="btn btn-outline btn-sm" id="bulkExport">
+          <i class="fas fa-file-export"></i>
+          <span>تصدير المحدد</span>
+        </button>
+        <button class="btn btn-ghost btn-sm" id="bulkDeselect">
+          <i class="fas fa-xmark"></i>
+          <span>إلغاء التحديد</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Table Section -->
+    <section class="table-section">
+      <div class="table-wrapper" id="tableWrapper">
+        <table class="data-table" id="textsTable">
+          <thead>
+            <tr>
+              <th class="th-checkbox">
+                <label class="custom-checkbox">
+                  <input type="checkbox" id="selectAll">
+                  <span class="checkmark"></span>
+                </label>
+              </th>
+              <th class="th-key sortable" data-sort="key">
+                المفتاح
+                <i class="fas fa-sort sort-icon"></i>
+              </th>
+              <th class="th-original">النص الأصلي</th>
+              <th class="th-modified">النص المعدّل</th>
+              <th class="th-page collapsible" data-col="page">
+                الصفحة / القسم
+                <i class="fas fa-sort sort-icon"></i>
+              </th>
+              <th class="th-used collapsible" data-col="used">مستخدم في</th>
+              <th class="th-status">الحالة</th>
+              <th class="th-actions">الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="textsBody">
+            <!-- Rows injected by JS -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state hidden" id="emptyState">
+        <div class="empty-illustration">
+          <i class="fas fa-search-minus"></i>
+        </div>
+        <h3>لم يتم العثور على نصوص مطابقة</h3>
+        <p>حاول تعديل البحث أو الفلاتر للعثور على ما تبحث عنه.</p>
+        <button class="btn btn-primary" id="emptyReset">
+          <i class="fas fa-arrow-rotate-right"></i>
+          إعادة ضبط البحث
+        </button>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination-bar" id="paginationBar">
+        <div class="pagination-info">
+          عرض <strong id="pageStart">1</strong> - <strong id="pageEnd">10</strong> من <strong id="pageTotal">0</strong> نص
+        </div>
+        <div class="pagination-controls">
+          <button class="btn btn-ghost btn-sm" id="prevPage" disabled>
+            <i class="fas fa-chevron-right"></i>
+          </button>
+          <div class="page-numbers" id="pageNumbers"></div>
+          <button class="btn btn-ghost btn-sm" id="nextPage">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+        </div>
+        <div class="per-page">
+          <label>عرض:</label>
+          <select id="perPage">
+            <option value="10">10</option>
+            <option value="25">25</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Preview Modal -->
+  <div class="modal-overlay hidden" id="previewOverlay">
+    <div class="modal preview-modal" id="previewModal">
+      <div class="modal-header">
+        <h2 class="modal-title">
+          <i class="fas fa-eye"></i>
+          معاينة النص في الموقع
+        </h2>
+        <button class="modal-close" id="previewClose" aria-label="إغلاق المعاينة">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="preview-info">
+          <div class="preview-meta">
+            <span class="preview-key" id="previewKey"></span>
+            <span class="preview-page" id="previewPage"></span>
+          </div>
+          <div class="preview-texts">
+            <div class="preview-text-block">
+              <label>النص الأصلي:</label>
+              <p id="previewOriginal"></p>
+            </div>
+            <div class="preview-text-block">
+              <label>النص الحالي:</label>
+              <p id="previewCurrent"></p>
+            </div>
+          </div>
+        </div>
+        <div class="preview-frame-container">
+          <div class="preview-device-bar">
+            <button class="device-btn active" data-device="desktop"><i class="fas fa-desktop"></i></button>
+            <button class="device-btn" data-device="tablet"><i class="fas fa-tablet-screen-button"></i></button>
+            <button class="device-btn" data-device="mobile"><i class="fas fa-mobile-screen-button"></i></button>
+          </div>
+          <div class="preview-frame" id="previewFrame">
+            <div class="preview-mockup" id="previewMockup"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="previewOpenNew">
+          <i class="fas fa-external-link-alt"></i>
+          فتح في تبويب جديد
+        </button>
+        <button class="btn btn-primary" id="previewDone">تم</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Restore Confirmation Modal -->
+  <div class="modal-overlay hidden" id="restoreOverlay">
+    <div class="modal confirm-modal" id="restoreModal">
+      <div class="modal-header">
+        <h2 class="modal-title">
+          <i class="fas fa-triangle-exclamation"></i>
+          تأكيد الاسترجاع
+        </h2>
+        <button class="modal-close" id="restoreClose" aria-label="إغلاق">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-msg" id="restoreMsg">هل أنت متأكد من استرجاع النص الأصلي؟ سيتم حذف التعديلات الحالية.</p>
+        <div class="confirm-details" id="restoreDetails"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="restoreCancel">إلغاء</button>
+        <button class="btn btn-danger" id="restoreConfirm">
+          <i class="fas fa-rotate-left"></i>
+          استرجاع النص الأصلي
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Import/Export Modal -->
+  <div class="modal-overlay hidden" id="exportOverlay">
+    <div class="modal export-modal">
+      <div class="modal-header">
+        <h2 class="modal-title">
+          <i class="fas fa-file-export"></i>
+          تصدير / استيراد النصوص
+        </h2>
+        <button class="modal-close" id="exportClose" aria-label="إغلاق">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="export-tabs">
+          <button class="export-tab active" data-tab="export">تصدير</button>
+          <button class="export-tab" data-tab="import">استيراد</button>
+        </div>
+        <div class="export-content" id="exportContent">
+          <p>قم بتصدير جميع النصوص بصيغة JSON لاستخدامها في لغات أخرى أو كنسخة احتياطية.</p>
+          <div class="export-options">
+            <label class="radio-option">
+              <input type="radio" name="exportType" value="all" checked>
+              <span>جميع النصوص</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="exportType" value="modified">
+              <span>النصوص المعدّلة فقط</span>
+            </label>
+            <label class="radio-option">
+              <input type="radio" name="exportType" value="selected">
+              <span>النصوص المحددة</span>
+            </label>
+          </div>
+          <button class="btn btn-primary" id="doExport">
+            <i class="fas fa-download"></i>
+            تحميل ملف JSON
+          </button>
+        </div>
+        <div class="import-content hidden" id="importContent">
+          <p>قم باستيراد ملف JSON لتحديث النصوص دفعة واحدة.</p>
+          <div class="drop-zone" id="dropZone">
+            <i class="fas fa-cloud-arrow-up"></i>
+            <span>اسحب ملف JSON هنا أو</span>
+            <button class="btn btn-outline btn-sm">اختر ملف</button>
+            <input type="file" accept=".json" id="importFile" hidden>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
